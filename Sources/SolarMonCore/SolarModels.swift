@@ -396,8 +396,6 @@ public enum SolarImageryChannel: String, CaseIterable, Identifiable, Sendable, C
     case sdoHMI = "SDO HMI (Sunspots)"
     case lascoC2 = "LASCO C2 (CME Inner)"
     case lascoC3 = "LASCO C3 (CME Outer)"
-    case auroraNorth = "Aurora Oval (North)"
-    case auroraSouth = "Aurora Oval (South)"
 
     public var id: String { rawValue }
 
@@ -415,10 +413,6 @@ public enum SolarImageryChannel: String, CaseIterable, Identifiable, Sendable, C
             return URL(string: "https://soho.nascom.nasa.gov/data/realtime/c2/512/latest.jpg")!
         case .lascoC3:
             return URL(string: "https://soho.nascom.nasa.gov/data/realtime/c3/512/latest.jpg")!
-        case .auroraNorth:
-            return URL(string: "https://services.swpc.noaa.gov/images/aurora-forecast-northern-hemisphere.jpg")!
-        case .auroraSouth:
-            return URL(string: "https://services.swpc.noaa.gov/images/aurora-forecast-southern-hemisphere.jpg")!
         }
     }
 
@@ -436,10 +430,31 @@ public enum SolarImageryChannel: String, CaseIterable, Identifiable, Sendable, C
             return "SOHO LASCO C2 coronagraph (1.5–6 solar radii) for CMEs."
         case .lascoC3:
             return "SOHO LASCO C3 wide-field coronagraph (3.7–30 solar radii)."
-        case .auroraNorth:
-            return "NOAA OVATION Northern Hemisphere aurora visibility forecast."
-        case .auroraSouth:
-            return "NOAA OVATION Southern Hemisphere aurora visibility forecast."
+        }
+    }
+}
+
+public enum AuroraHemisphere: String, CaseIterable, Identifiable, Sendable, Codable {
+    case north = "Northern Hemisphere"
+    case south = "Southern Hemisphere"
+
+    public var id: String { rawValue }
+
+    public var imageURL: URL {
+        switch self {
+        case .north:
+            return URL(string: "https://services.swpc.noaa.gov/images/aurora-forecast-northern-hemisphere.jpg")!
+        case .south:
+            return URL(string: "https://services.swpc.noaa.gov/images/aurora-forecast-southern-hemisphere.jpg")!
+        }
+    }
+
+    public var caption: String {
+        switch self {
+        case .north:
+            return "NOAA OVATION Aurora Oval — North America, Europe & Asia."
+        case .south:
+            return "NOAA OVATION Aurora Oval — Antarctica, Australia & NZ."
         }
     }
 }

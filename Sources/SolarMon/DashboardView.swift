@@ -240,6 +240,8 @@ struct DashboardView: View {
                 .frame(height: cardHeight)
             solarImageryCard
                 .frame(height: cardHeight)
+            auroraImageryCard
+                .frame(height: cardHeight)
         }
     }
 
@@ -259,7 +261,7 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Live Solar Imagery & Aurora")
+                    Text("Live Solar Disk & Coronagraph")
                         .font(.headline)
                     Text(store.selectedImageryChannel.caption)
                         .font(.caption)
@@ -296,6 +298,68 @@ struct DashboardView: View {
                                 .font(.title2)
                                 .foregroundStyle(.orange)
                             Text("Solar imagery unavailable offline")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    @unknown default:
+                        EmptyView()
+                    }
+                }
+                .padding(6)
+            }
+            .frame(minHeight: 160, maxHeight: .infinity)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(.background.secondary)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(.separator.opacity(0.5), lineWidth: 1)
+        )
+    }
+
+    private var auroraImageryCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("OVATION Aurora Forecast")
+                        .font(.headline)
+                    Text(store.selectedAuroraHemisphere.caption)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Picker("Hemisphere", selection: $store.selectedAuroraHemisphere) {
+                    ForEach(AuroraHemisphere.allCases) { hemisphere in
+                        Text(hemisphere.rawValue).tag(hemisphere)
+                    }
+                }
+                .labelsHidden()
+                .frame(maxWidth: 185)
+            }
+
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.black)
+
+                AsyncImage(url: store.selectedAuroraHemisphere.imageURL) { phase in
+                    switch phase {
+                    case .empty:
+                        ProgressView("Loading aurora forecast...")
+                            .tint(.green)
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                    case .failure:
+                        VStack(spacing: 6) {
+                            Image(systemName: "sparkles")
+                                .font(.title2)
+                                .foregroundStyle(.green)
+                            Text("Aurora imagery unavailable offline")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
