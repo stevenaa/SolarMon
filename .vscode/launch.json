@@ -1,0 +1,44 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:SolarMon}",
+            "name": "Debug SolarMon",
+            "target": "SolarMon",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug SolarMon"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:SolarMon}",
+            "name": "Release SolarMon",
+            "target": "SolarMon",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release SolarMon"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:SolarMon}",
+            "name": "Debug SolarMonSelfTest",
+            "target": "SolarMonSelfTest",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug SolarMonSelfTest"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:SolarMon}",
+            "name": "Release SolarMonSelfTest",
+            "target": "SolarMonSelfTest",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release SolarMonSelfTest"
+        }
+    ]
+}
