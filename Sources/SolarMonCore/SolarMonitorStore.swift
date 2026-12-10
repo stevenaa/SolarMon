@@ -45,6 +45,7 @@ public final class SolarMonitorStore {
         static let refreshInterval = "solarmon.refreshInterval"
         static let imageryChannel = "solarmon.imageryChannel"
         static let auroraHemisphere = "solarmon.auroraHemisphere"
+        static let selectedTab = "solarmon.selectedTab"
         static let alertsEnabled = "solarmon.alertsEnabled"
     }
 
@@ -76,6 +77,12 @@ public final class SolarMonitorStore {
     public var selectedAuroraHemisphere: AuroraHemisphere {
         didSet {
             persistence.defaults.set(selectedAuroraHemisphere.rawValue, forKey: Keys.auroraHemisphere)
+        }
+    }
+
+    public var selectedTab: DashboardTab {
+        didSet {
+            persistence.defaults.set(selectedTab.rawValue, forKey: Keys.selectedTab)
         }
     }
 
@@ -126,6 +133,13 @@ public final class SolarMonitorStore {
             self.selectedAuroraHemisphere = savedAurora
         } else {
             self.selectedAuroraHemisphere = .north
+        }
+
+        if let rawTab = persistence.defaults.string(forKey: Keys.selectedTab),
+           let savedTab = DashboardTab(rawValue: rawTab) {
+            self.selectedTab = savedTab
+        } else {
+            self.selectedTab = .solarActivity
         }
 
         self.alertsEnabled = persistence.defaults.bool(forKey: Keys.alertsEnabled)

@@ -13,14 +13,17 @@ A native macOS SwiftUI + Swift Charts application for monitoring real-time solar
 - **Live Solar & Aurora Imagery**:
   - **Solar Disk & Coronagraph**: Switchable GOES SUVI (195 Å, 131 Å, 304 Å), NASA SDO HMI sunspots, and SOHO LASCO C2/C3 coronagraphs.
   - **OVATION Aurora Forecast**: Dedicated Northern and Southern Hemisphere aurora oval forecast panel.
+- **Radio Propagation Tab**:
+  - **HF & 6m Band Conditions**: Daytime and nighttime propagation estimates (`80m–40m`, `30m–20m`, `17m–15m`, `12m–10m`, `6m`) derived from `F10.7`, `Kp`, and `R`/`S` scales, plus estimated MUF.
+  - **NOAA D-RAP Global Absorption Map**: Real-time D-region HF attenuation map.
 - **Flares, Regions & Alerts**: 7-day GOES flare log, NOAA active sunspot region classifications, official SWPC alerts/watches feed, and optional macOS threshold notifications (`M`/`X` flares, `Kp ≥ 5`, `Bz ≤ -10 nT`).
-- **Themes & State Persistence**: System, Light, and Dark appearance modes, configurable auto-refresh (`1m`, `5m`, `15m`), persisted preferences, and cached telemetry on relaunch.
+- **Themes & State Persistence**: System, Light, and Dark appearance modes, configurable auto-refresh (`1m`, `5m`, `15m`), persisted preferences (including active tab), and cached telemetry on relaunch.
 
 ## Requirements
 - macOS 14.0+
 - Swift 6.0+ (Command Line Tools or Xcode)
 
-## Run, Test & Bundle
+## Run, Test & Package
 ```bash
 # Run self-tests
 swift run SolarMonSelfTest
@@ -32,4 +35,9 @@ swift run SolarMon
 chmod +x scripts/bundle_app.sh
 ./scripts/bundle_app.sh
 open build/SolarMon.app
+
+# Package as a distributable .dmg
+chmod +x scripts/bundle_dmg.sh
+./scripts/bundle_dmg.sh
+open build/SolarMon.dmg
 ```

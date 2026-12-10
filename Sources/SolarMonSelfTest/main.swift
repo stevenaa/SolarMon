@@ -241,6 +241,35 @@ struct SolarMonSelfTest {
         let f107 = try NOAASWPCClient.decodeLatestF107(from: Data(f107JSON.utf8))
         assertEqual(f107?.flux, 119.0)
 
-        print("All 9 SolarMonCore test suites passed!")
+        // 10. Radio propagation evaluation
+        let quietSnap = SolarDashboardSnapshot(
+            fetchedAt: Date(),
+            xraySeries: [],
+            kpSeries: [KpDataPoint(timestamp: Date(), kp: 2.0)],
+            windSeries: [],
+            f107Flux: F107FluxReading(timestamp: Date(), flux: 165.0),
+            scales: .quiet
+        )
+        let quietProp = RadioPropagationReport.evaluate(from: quietSnap)
+        assertEqual(quietProp.bands.count, 5, "band count")
+        assertEqual(quietProp.bands[3].dayCondition, .good, "12m-10m good at F10.7 165")
+
+        let blackoutSnap = SolarDashboardSnapshot(
+            fetchedAt: Date(),
+            xraySeries: [],
+            kpSeries: [KpDataPoint(timestamp: Date(), kp: 6.3)],
+            windSeries: [],
+            f107Flux: F107FluxReading(timestamp: Date(), flux: 120.0),
+            scales: NOAAScales(
+                radioBlackout: NOAAScaleEntry(scale: 3, text: "strong"),
+                solarRadiation: NOAAScaleEntry(scale: 1, text: "minor"),
+                geomagneticStorm: NOAAScaleEntry(scale: 2, text: "moderate")
+            )
+        )
+        let blackoutProp = RadioPropagationReport.evaluate(from: blackoutSnap)
+        assertEqual(blackoutProp.bands[0].dayCondition, .blackout, "80m-40m daytime blackout at R3")
+        assertEqual(blackoutProp.bands[4].nightCondition, .fair, "6m aurora scatter at Kp 6.3")
+
+        print("All 10 SolarMonCore test suites passed!")
     }
 }

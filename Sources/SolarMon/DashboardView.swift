@@ -5,30 +5,28 @@ struct DashboardView: View {
     @Bindable var store: SolarMonitorStore
 
     var body: some View {
-        GeometryReader { proxy in
-            let contentWidth = max(proxy.size.width - 40, 320)
-            let isTwoColumn = contentWidth >= 780
-            let chartCardHeight: CGFloat = isTwoColumn
-                ? max(230, (proxy.size.height - 300) / 2)
-                : 250
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    headerSection(width: contentWidth)
-                    summaryBanner
-                    kpiGrid(width: contentWidth)
-                    chartsAndImageryGrid(width: contentWidth, cardHeight: chartCardHeight)
-                    detailsGrid(width: contentWidth)
-                }
-                .frame(width: contentWidth, alignment: .leading)
-                .padding(20)
+        Group {
+            switch store.selectedTab {
+            case .solarActivity:
+                solarActivityContent
+            case .radioPropagation:
+                RadioPropagationView(snapshot: store.snapshot)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .frame(minWidth: 480, maxWidth: .infinity, minHeight: 440, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
         .preferredColorScheme(store.theme.colorScheme)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("View", selection: $store.selectedTab) {
+                    ForEach(DashboardTab.allCases) { tab in
+                        Text(tab.rawValue).tag(tab)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 280)
+            }
+
             ToolbarItemGroup(placement: .primaryAction) {
                 Toggle(isOn: $store.alertsEnabled) {
                     Label(
@@ -63,6 +61,29 @@ struct DashboardView: View {
                 .disabled(store.isLoading)
                 .keyboardShortcut("r", modifiers: .command)
             }
+        }
+    }
+
+    private var solarActivityContent: some View {
+        GeometryReader { proxy in
+            let contentWidth = max(proxy.size.width - 40, 320)
+            let isTwoColumn = contentWidth >= 780
+            let chartCardHeight: CGFloat = isTwoColumn
+                ? max(230, (proxy.size.height - 300) / 2)
+                : 250
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    headerSection(width: contentWidth)
+                    summaryBanner
+                    kpiGrid(width: contentWidth)
+                    chartsAndImageryGrid(width: contentWidth, cardHeight: chartCardHeight)
+                    detailsGrid(width: contentWidth)
+                }
+                .frame(width: contentWidth, alignment: .leading)
+                .padding(20)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
     }
 
