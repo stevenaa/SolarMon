@@ -19,6 +19,11 @@ A native macOS SwiftUI + Swift Charts application for monitoring real-time solar
 - **Flares, Regions & Alerts**: 7-day GOES flare log, NOAA active sunspot region classifications, official SWPC alerts/watches feed, and optional macOS threshold notifications (`M`/`X` flares, `Kp ≥ 5`, `Bz ≤ -10 nT`).
 - **Themes & State Persistence**: System, Light, and Dark appearance modes, configurable auto-refresh (`1m`, `5m`, `15m`), persisted preferences (including active tab), and cached telemetry on relaunch.
 
+## Architecture
+- `Sources/SolarMonCore`: Models, NOAA SWPC async client, HF propagation evaluator, and observable state store with `UserDefaults` + JSON cache persistence.
+- `Sources/SolarMon`: SwiftUI + Swift Charts macOS dashboard (`Solar Activity` and `Radio Propagation` tabs).
+- `Sources/SolarMonSelfTest`: Automated unit test suite for decoders, propagation logic, and state persistence.
+
 ## Requirements
 - macOS 14.0+
 - Swift 6.0+ (Command Line Tools or Xcode)

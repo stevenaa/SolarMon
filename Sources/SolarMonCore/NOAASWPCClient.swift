@@ -184,7 +184,7 @@ public struct NOAASWPCClient: SolarDataFetching {
                       let kp = obj.Kp ?? obj.kp else {
                     return nil
                 }
-                return KpDataPoint(timestamp: date, kp: kp, label: String(format: "%.2f", kp))
+                return KpDataPoint(timestamp: date, kp: kp)
             }
             .sorted { $0.timestamp < $1.timestamp }
             if !points.isEmpty {
@@ -201,7 +201,7 @@ public struct NOAASWPCClient: SolarDataFetching {
                   let kp = Double(row[1]) else {
                 return nil
             }
-            return KpDataPoint(timestamp: date, kp: kp, label: row[1])
+            return KpDataPoint(timestamp: date, kp: kp)
         }
         .sorted { $0.timestamp < $1.timestamp }
     }
@@ -211,7 +211,6 @@ public struct NOAASWPCClient: SolarDataFetching {
             let time_tag: String
             let estimated_kp: Double?
             let kp_index: Double?
-            let kp: String?
         }
 
         let raw = try JSONDecoder().decode([RawKp].self, from: data)
@@ -220,7 +219,7 @@ public struct NOAASWPCClient: SolarDataFetching {
                   let kp = entry.estimated_kp ?? entry.kp_index else {
                 return nil
             }
-            return KpDataPoint(timestamp: date, kp: kp, label: entry.kp)
+            return KpDataPoint(timestamp: date, kp: kp)
         }
         .sorted { $0.timestamp < $1.timestamp }
 
@@ -236,8 +235,6 @@ public struct NOAASWPCClient: SolarDataFetching {
             let speed: Double?
             let proton_density: Double?
             let density: Double?
-            let proton_temperature: Double?
-            let temperature: Double?
         }
 
         struct RawMag: Decodable {
@@ -261,7 +258,6 @@ public struct NOAASWPCClient: SolarDataFetching {
                     timestamp: date,
                     speedKmS: entry.proton_speed ?? entry.speed ?? existing?.speedKmS,
                     densityPCm3: entry.proton_density ?? entry.density ?? existing?.densityPCm3,
-                    temperatureK: entry.proton_temperature ?? entry.temperature ?? existing?.temperatureK,
                     btNT: existing?.btNT,
                     bzNT: existing?.bzNT,
                     source: entry.source ?? existing?.source
@@ -280,7 +276,6 @@ public struct NOAASWPCClient: SolarDataFetching {
                     timestamp: date,
                     speedKmS: existing?.speedKmS,
                     densityPCm3: existing?.densityPCm3,
-                    temperatureK: existing?.temperatureK,
                     btNT: entry.bt ?? existing?.btNT,
                     bzNT: entry.bz_gsm ?? existing?.bzNT,
                     source: entry.source ?? existing?.source
@@ -299,8 +294,6 @@ public struct NOAASWPCClient: SolarDataFetching {
         }
 
         struct RawDayScale: Decodable {
-            let DateStamp: String?
-            let TimeStamp: String?
             let R: RawScaleDetail?
             let S: RawScaleDetail?
             let G: RawScaleDetail?
@@ -323,9 +316,7 @@ public struct NOAASWPCClient: SolarDataFetching {
             geomagneticStorm: NOAAScaleEntry(
                 scale: current.G?.Scale?.value ?? 0,
                 text: current.G?.Text ?? "none"
-            ),
-            dateStamp: current.DateStamp,
-            timeStamp: current.TimeStamp
+            )
         )
     }
 
@@ -347,7 +338,6 @@ public struct NOAASWPCClient: SolarDataFetching {
             return KpDataPoint(
                 timestamp: date,
                 kp: kp,
-                label: String(format: "%.2f", kp),
                 isForecast: isForecast
             )
         }
@@ -365,23 +355,13 @@ public struct NOAASWPCClient: SolarDataFetching {
         }
 
         let raw = try JSONDecoder().decode([RawProton].self, from: data)
-        var byTimestamp: [Date: (p10: Double?, p100: Double?)] = [:]
-
-        for entry in raw {
-            guard let date = parseNOAADate(entry.time_tag),
-                  let flux = entry.flux, flux > 0 else { continue }
-            var pair = byTimestamp[date] ?? (nil, nil)
-            if entry.energy == ">=10 MeV" {
-                pair.p10 = flux
-            } else if entry.energy == ">=100 MeV" {
-                pair.p100 = flux
+        let sorted = raw.compactMap { entry -> ProtonFluxPoint? in
+            guard entry.energy == ">=10 MeV",
+                  let date = parseNOAADate(entry.time_tag),
+                  let flux = entry.flux, flux > 0 else {
+                return nil
             }
-            byTimestamp[date] = pair
-        }
-
-        let sorted = byTimestamp.compactMap { date, pair -> ProtonFluxPoint? in
-            guard let p10 = pair.p10 else { return nil }
-            return ProtonFluxPoint(timestamp: date, flux10MeV: p10, flux100MeV: pair.p100)
+            return ProtonFluxPoint(timestamp: date, flux10MeV: flux)
         }
         .sorted { $0.timestamp < $1.timestamp }
 
@@ -395,9 +375,7 @@ public struct NOAASWPCClient: SolarDataFetching {
             let time_tag: String?
             let begin_time: String?
             let max_time: String?
-            let end_time: String?
             let max_class: String?
-            let begin_class: String?
             let region: Int?
         }
 
@@ -408,15 +386,11 @@ public struct NOAASWPCClient: SolarDataFetching {
                   let maxClass = entry.max_class, !maxClass.isEmpty else {
                 return nil
             }
-            let maxDate = entry.max_time.flatMap(parseNOAADate)
-            let endDate = entry.end_time.flatMap(parseNOAADate)
             return SolarFlareEvent(
                 id: "\(beginStr)-\(maxClass)",
                 beginTime: beginDate,
-                maxTime: maxDate,
-                endTime: endDate,
+                maxTime: entry.max_time.flatMap(parseNOAADate),
                 maxClass: maxClass,
-                beginClass: entry.begin_class,
                 region: entry.region
             )
         }

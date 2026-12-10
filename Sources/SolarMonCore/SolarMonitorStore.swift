@@ -151,11 +151,6 @@ public final class SolarMonitorStore {
         restartAutoRefresh()
     }
 
-    public func stop() {
-        refreshTask?.cancel()
-        refreshTask = nil
-    }
-
     public func refreshNow() async {
         guard !isLoading else { return }
         isLoading = true
@@ -190,7 +185,7 @@ public final class SolarMonitorStore {
             let date = now.addingTimeInterval(Double(i - 15) * 10800)
             let kpValues: [Double] = [1.33, 1.67, 2.0, 2.33, 3.0, 3.67, 4.33, 5.0, 4.67, 4.0, 3.33, 2.67, 2.33, 2.0, 2.33, 2.67]
             let kp = kpValues[i % kpValues.count]
-            return KpDataPoint(timestamp: date, kp: kp, label: String(format: "%.2f", kp))
+            return KpDataPoint(timestamp: date, kp: kp)
         }
 
         let windPoints: [SolarWindDataPoint] = (0..<60).map { i in
@@ -203,7 +198,6 @@ public final class SolarMonitorStore {
                 timestamp: date,
                 speedKmS: speed,
                 densityPCm3: density,
-                temperatureK: 110_000,
                 btNT: bt,
                 bzNT: bz,
                 source: "DSCOVR (Sample)"
@@ -218,8 +212,7 @@ public final class SolarMonitorStore {
             protonSeries: (0..<24).map { i in
                 ProtonFluxPoint(
                     timestamp: now.addingTimeInterval(Double(i - 23) * 3600),
-                    flux10MeV: 0.4 + sin(Double(i) / 4.0) * 0.2,
-                    flux100MeV: 0.2
+                    flux10MeV: 0.4 + sin(Double(i) / 4.0) * 0.2
                 )
             },
             flareEvents: [

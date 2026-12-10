@@ -299,36 +299,13 @@ struct DashboardView: View {
                 .frame(maxWidth: 195)
             }
 
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.black)
-
-                AsyncImage(url: store.selectedImageryChannel.imageURL) { phase in
-                    switch phase {
-                    case .empty:
-                        ProgressView("Loading solar imagery...")
-                            .tint(.orange)
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    case .failure:
-                        VStack(spacing: 6) {
-                            Image(systemName: "sun.max.trianglebadge.exclamationmark")
-                                .font(.title2)
-                                .foregroundStyle(.orange)
-                            Text("Solar imagery unavailable offline")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    @unknown default:
-                        EmptyView()
-                    }
-                }
-                .padding(6)
-            }
-            .frame(minHeight: 160, maxHeight: .infinity)
+            RemoteImageryBox(
+                url: store.selectedImageryChannel.imageURL,
+                loadingText: "Loading solar imagery...",
+                offlineText: "Solar imagery unavailable offline",
+                fallbackSymbol: "sun.max.trianglebadge.exclamationmark",
+                accent: .orange
+            )
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -361,36 +338,13 @@ struct DashboardView: View {
                 .frame(maxWidth: 185)
             }
 
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.black)
-
-                AsyncImage(url: store.selectedAuroraHemisphere.imageURL) { phase in
-                    switch phase {
-                    case .empty:
-                        ProgressView("Loading aurora forecast...")
-                            .tint(.green)
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    case .failure:
-                        VStack(spacing: 6) {
-                            Image(systemName: "sparkles")
-                                .font(.title2)
-                                .foregroundStyle(.green)
-                            Text("Aurora imagery unavailable offline")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    @unknown default:
-                        EmptyView()
-                    }
-                }
-                .padding(6)
-            }
-            .frame(minHeight: 160, maxHeight: .infinity)
+            RemoteImageryBox(
+                url: store.selectedAuroraHemisphere.imageURL,
+                loadingText: "Loading aurora forecast...",
+                offlineText: "Aurora imagery unavailable offline",
+                fallbackSymbol: "sparkles",
+                accent: .green
+            )
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

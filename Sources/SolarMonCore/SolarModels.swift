@@ -83,13 +83,6 @@ public enum GeomagneticLevel: String, Sendable, CaseIterable, Codable {
         default: self = .g5Extreme
         }
     }
-
-    public var isStorm: Bool {
-        switch self {
-        case .quiet, .unsettled: return false
-        default: return true
-        }
-    }
 }
 
 public struct XRayDataPoint: Sendable, Identifiable, Equatable, Codable {
@@ -114,14 +107,12 @@ public struct KpDataPoint: Sendable, Identifiable, Equatable, Codable {
     public let id: Date
     public let timestamp: Date
     public let kp: Double
-    public let label: String?
     public let isForecast: Bool
 
-    public init(timestamp: Date, kp: Double, label: String? = nil, isForecast: Bool = false) {
+    public init(timestamp: Date, kp: Double, isForecast: Bool = false) {
         self.id = timestamp
         self.timestamp = timestamp
         self.kp = kp
-        self.label = label
         self.isForecast = isForecast
     }
 
@@ -134,13 +125,11 @@ public struct ProtonFluxPoint: Sendable, Identifiable, Equatable, Codable {
     public let id: Date
     public let timestamp: Date
     public let flux10MeV: Double
-    public let flux100MeV: Double?
 
-    public init(timestamp: Date, flux10MeV: Double, flux100MeV: Double? = nil) {
+    public init(timestamp: Date, flux10MeV: Double) {
         self.id = timestamp
         self.timestamp = timestamp
         self.flux10MeV = flux10MeV
-        self.flux100MeV = flux100MeV
     }
 
     public var log10Flux10MeV: Double {
@@ -152,26 +141,20 @@ public struct SolarFlareEvent: Sendable, Identifiable, Equatable, Codable {
     public let id: String
     public let beginTime: Date
     public let maxTime: Date?
-    public let endTime: Date?
     public let maxClass: String
-    public let beginClass: String?
     public let region: Int?
 
     public init(
         id: String,
         beginTime: Date,
         maxTime: Date? = nil,
-        endTime: Date? = nil,
         maxClass: String,
-        beginClass: String? = nil,
         region: Int? = nil
     ) {
         self.id = id
         self.beginTime = beginTime
         self.maxTime = maxTime
-        self.endTime = endTime
         self.maxClass = maxClass
-        self.beginClass = beginClass
         self.region = region
     }
 }
@@ -256,7 +239,6 @@ public struct SolarWindDataPoint: Sendable, Identifiable, Equatable, Codable {
     public let timestamp: Date
     public let speedKmS: Double?
     public let densityPCm3: Double?
-    public let temperatureK: Double?
     public let btNT: Double?
     public let bzNT: Double?
     public let source: String?
@@ -265,7 +247,6 @@ public struct SolarWindDataPoint: Sendable, Identifiable, Equatable, Codable {
         timestamp: Date,
         speedKmS: Double? = nil,
         densityPCm3: Double? = nil,
-        temperatureK: Double? = nil,
         btNT: Double? = nil,
         bzNT: Double? = nil,
         source: String? = nil
@@ -274,7 +255,6 @@ public struct SolarWindDataPoint: Sendable, Identifiable, Equatable, Codable {
         self.timestamp = timestamp
         self.speedKmS = speedKmS
         self.densityPCm3 = densityPCm3
-        self.temperatureK = temperatureK
         self.btNT = btNT
         self.bzNT = bzNT
         self.source = source
@@ -295,21 +275,15 @@ public struct NOAAScales: Sendable, Equatable, Codable {
     public let radioBlackout: NOAAScaleEntry // R-scale
     public let solarRadiation: NOAAScaleEntry // S-scale
     public let geomagneticStorm: NOAAScaleEntry // G-scale
-    public let dateStamp: String?
-    public let timeStamp: String?
 
     public init(
         radioBlackout: NOAAScaleEntry,
         solarRadiation: NOAAScaleEntry,
-        geomagneticStorm: NOAAScaleEntry,
-        dateStamp: String? = nil,
-        timeStamp: String? = nil
+        geomagneticStorm: NOAAScaleEntry
     ) {
         self.radioBlackout = radioBlackout
         self.solarRadiation = solarRadiation
         self.geomagneticStorm = geomagneticStorm
-        self.dateStamp = dateStamp
-        self.timeStamp = timeStamp
     }
 
     public static let quiet = NOAAScales(
@@ -362,10 +336,6 @@ public struct SolarDashboardSnapshot: Sendable, Equatable, Codable {
     public var latestKp: KpDataPoint? {
         kpSeries.last(where: { !$0.isForecast }) ?? kpSeries.last
     }
-    public var latestProton: ProtonFluxPoint? { protonSeries.last }
-    public var latestWind: SolarWindDataPoint? {
-        windSeries.last(where: { $0.speedKmS != nil || $0.bzNT != nil })
-    }
     public var latestWindPlasma: SolarWindDataPoint? {
         windSeries.last(where: { $0.speedKmS != nil })
     }
@@ -381,11 +351,6 @@ public struct SolarDashboardSnapshot: Sendable, Equatable, Codable {
     public var peak24hFlareClass: FlareClassification? {
         guard let maxFlux = xraySeries.map(\.longFlux).max() else { return nil }
         return FlareClassification(flux: maxFlux)
-    }
-
-    public var currentGeomagneticLevel: GeomagneticLevel? {
-        guard let kp = latestKp?.kp else { return nil }
-        return GeomagneticLevel(kp: kp)
     }
 }
 

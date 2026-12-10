@@ -187,36 +187,13 @@ struct RadioPropagationView: View {
                     .lineLimit(1)
             }
 
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.black)
-
-                AsyncImage(url: RadioPropagationReport.drapGlobalURL) { phase in
-                    switch phase {
-                    case .empty:
-                        ProgressView("Loading D-RAP global map...")
-                            .tint(.cyan)
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    case .failure:
-                        VStack(spacing: 6) {
-                            Image(systemName: "globe")
-                                .font(.title2)
-                                .foregroundStyle(.cyan)
-                            Text("D-RAP map unavailable offline")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    @unknown default:
-                        EmptyView()
-                    }
-                }
-                .padding(6)
-            }
-            .frame(minHeight: 200, maxHeight: .infinity)
+            RemoteImageryBox(
+                url: RadioPropagationReport.drapGlobalURL,
+                loadingText: "Loading D-RAP global map...",
+                offlineText: "D-RAP map unavailable offline",
+                fallbackSymbol: "globe",
+                accent: .cyan
+            )
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

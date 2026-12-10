@@ -127,3 +127,44 @@ struct MetricCard: View {
         )
     }
 }
+
+struct RemoteImageryBox: View {
+    let url: URL
+    let loadingText: String
+    let offlineText: String
+    let fallbackSymbol: String
+    let accent: Color
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.black)
+
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .empty:
+                    ProgressView(loadingText)
+                        .tint(accent)
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                case .failure:
+                    VStack(spacing: 6) {
+                        Image(systemName: fallbackSymbol)
+                            .font(.title2)
+                            .foregroundStyle(accent)
+                        Text(offlineText)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                @unknown default:
+                    EmptyView()
+                }
+            }
+            .padding(6)
+        }
+        .frame(minHeight: 160, maxHeight: .infinity)
+    }
+}

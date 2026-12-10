@@ -22,7 +22,7 @@ struct SolarMonSelfTest {
         if CommandLine.arguments.contains("--live") {
             let s = try await NOAASWPCClient().fetchDashboardSnapshot()
             print("LIVE: xray=\(s.xraySeries.count) kp=\(s.kpSeries.count) wind=\(s.windSeries.count)")
-            print("  flare=\(s.currentFlareClass?.formatted ?? "nil") kp=\(s.latestKp?.kp ?? -1) wind=\(s.latestWind?.speedKmS ?? -1) bz=\(s.latestWind?.bzNT ?? 0)")
+            print("  flare=\(s.currentFlareClass?.formatted ?? "nil") kp=\(s.latestKp?.kp ?? -1) wind=\(s.latestWindPlasma?.speedKmS ?? -1) bz=\(s.latestWindMag?.bzNT ?? 0)")
             return
         }
 
