@@ -9,6 +9,8 @@ struct DashboardView: View {
             switch store.selectedTab {
             case .solarActivity:
                 solarActivityContent
+            case .imageryAurora:
+                SolarAuroraView(store: store)
             case .radioPropagation:
                 RadioPropagationView(snapshot: store.snapshot)
             }
@@ -24,7 +26,7 @@ struct DashboardView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 280)
+                .frame(width: 380)
             }
 
             ToolbarItemGroup(placement: .primaryAction) {
@@ -77,8 +79,7 @@ struct DashboardView: View {
                     headerSection(width: contentWidth)
                     summaryBanner
                     kpiGrid(width: contentWidth)
-                    chartsAndImageryGrid(width: contentWidth, cardHeight: chartCardHeight)
-                    detailsGrid(width: contentWidth)
+                    chartsGrid(width: contentWidth, cardHeight: chartCardHeight)
                 }
                 .frame(width: contentWidth, alignment: .leading)
                 .padding(20)
@@ -245,7 +246,7 @@ struct DashboardView: View {
         )
     }
 
-    private func chartsAndImageryGrid(width: CGFloat, cardHeight: CGFloat) -> some View {
+    private func chartsGrid(width: CGFloat, cardHeight: CGFloat) -> some View {
         let columnCount = width >= 780 ? 2 : 1
         return LazyVGrid(
             columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: columnCount),
@@ -259,100 +260,6 @@ struct DashboardView: View {
                 .frame(height: cardHeight)
             ProtonFluxChartCard(series: store.snapshot?.protonSeries ?? [])
                 .frame(height: cardHeight)
-            solarImageryCard
-                .frame(height: cardHeight)
-            auroraImageryCard
-                .frame(height: cardHeight)
         }
-    }
-
-    private func detailsGrid(width: CGFloat) -> some View {
-        let columnCount: Int = if width >= 980 { 3 } else if width >= 660 { 2 } else { 1 }
-        return LazyVGrid(
-            columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: columnCount),
-            spacing: 14
-        ) {
-            FlareLogCard(flares: store.snapshot?.flareEvents ?? [])
-            ActiveRegionsCard(regions: store.snapshot?.activeRegions ?? [])
-            AlertsFeedCard(alerts: store.snapshot?.alerts ?? [])
-        }
-    }
-
-    private var solarImageryCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Live Solar Disk & Coronagraph")
-                        .font(.headline)
-                    Text(store.selectedImageryChannel.caption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer()
-                Picker("Channel", selection: $store.selectedImageryChannel) {
-                    ForEach(SolarImageryChannel.allCases) { channel in
-                        Text(channel.rawValue).tag(channel)
-                    }
-                }
-                .labelsHidden()
-                .frame(maxWidth: 195)
-            }
-
-            RemoteImageryBox(
-                url: store.selectedImageryChannel.imageURL,
-                loadingText: "Loading solar imagery...",
-                offlineText: "Solar imagery unavailable offline",
-                fallbackSymbol: "sun.max.trianglebadge.exclamationmark",
-                accent: .orange
-            )
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.background.secondary)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(.separator.opacity(0.5), lineWidth: 1)
-        )
-    }
-
-    private var auroraImageryCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("OVATION Aurora Forecast")
-                        .font(.headline)
-                    Text(store.selectedAuroraHemisphere.caption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer()
-                Picker("Hemisphere", selection: $store.selectedAuroraHemisphere) {
-                    ForEach(AuroraHemisphere.allCases) { hemisphere in
-                        Text(hemisphere.rawValue).tag(hemisphere)
-                    }
-                }
-                .labelsHidden()
-                .frame(maxWidth: 185)
-            }
-
-            RemoteImageryBox(
-                url: store.selectedAuroraHemisphere.imageURL,
-                loadingText: "Loading aurora forecast...",
-                offlineText: "Aurora imagery unavailable offline",
-                fallbackSymbol: "sparkles",
-                accent: .green
-            )
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.background.secondary)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(.separator.opacity(0.5), lineWidth: 1)
-        )
     }
 }

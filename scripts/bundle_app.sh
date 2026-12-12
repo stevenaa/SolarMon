@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_DIR="$ROOT_DIR/build/SolarMon.app"
+APP_DIR="$ROOT_DIR/dist/SolarMon.app"
 CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
@@ -17,10 +17,10 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 cp "$BIN_PATH" "$MACOS_DIR/SolarMon"
 
 # Generate AppIcon.icns using CoreGraphics + iconutil
-ICONSET_DIR="$ROOT_DIR/build/AppIcon.iconset"
+ICONSET_DIR="$ROOT_DIR/dist/AppIcon.iconset"
 rm -rf "$ICONSET_DIR"
 mkdir -p "$ICONSET_DIR"
-ICON_PNG="$ROOT_DIR/build/icon_1024.png"
+ICON_PNG="$ROOT_DIR/dist/icon_1024.png"
 
 swift - "$ICON_PNG" << 'SWIFT'
 import AppKit

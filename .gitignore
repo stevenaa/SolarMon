@@ -1,7 +1,9 @@
 .DS_Store
 .build/
+dist/
 .swiftpm/
 build/
+dist/
 *.xcuserstate
 *.xcuserdatad/
 screenshot.png

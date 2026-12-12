@@ -269,6 +269,7 @@ struct SolarMonSelfTest {
         let blackoutProp = RadioPropagationReport.evaluate(from: blackoutSnap)
         assertEqual(blackoutProp.bands[0].dayCondition, .blackout, "80m-40m daytime blackout at R3")
         assertEqual(blackoutProp.bands[4].nightCondition, .fair, "6m aurora scatter at Kp 6.3")
+        assertEqual(blackoutProp.vlfTransmitters.count, 6, "VLF transmitter count")
 
         print("All 10 SolarMonCore test suites passed!")
     }

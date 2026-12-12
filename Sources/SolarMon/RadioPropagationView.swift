@@ -17,6 +17,7 @@ struct RadioPropagationView: View {
                     headerSection(report: report)
                     kpiGrid(width: contentWidth, report: report)
                     mainGrid(width: contentWidth, panelHeight: panelHeight, report: report)
+                    vlfSection(width: contentWidth, report: report)
                 }
                 .frame(width: contentWidth, alignment: .leading)
                 .padding(20)
@@ -221,5 +222,63 @@ struct RadioPropagationView: View {
             .background(color.opacity(0.2))
             .foregroundStyle(color)
             .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+
+    private func vlfSection(width: CGFloat, report: RadioPropagationReport) -> some View {
+        let columnCount: Int = if width >= 880 { 3 } else if width >= 540 { 2 } else { 1 }
+
+        return VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("VLF / SuperSID Solar Flare Beacons")
+                    .font(.headline)
+                Text("D-region Sudden Ionospheric Disturbance (SID) reference transmitters")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columnCount),
+                spacing: 10
+            ) {
+                ForEach(report.vlfTransmitters) { tx in
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 6) {
+                                Text(tx.callsign)
+                                    .font(.system(.callout, design: .monospaced, weight: .bold))
+                                Text(tx.frequencyKHz)
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(.cyan)
+                            }
+                            Text(tx.location)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer()
+
+                        let isElevated = tx.sidStatus != "Baseline"
+                        Text(tx.sidStatus)
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background((isElevated ? Color.orange : Color.green).opacity(0.18))
+                            .foregroundStyle(isElevated ? Color.orange : Color.green)
+                            .clipShape(RoundedRectangle(cornerRadius: 5))
+                    }
+                    .padding(10)
+                    .background(.quaternary.opacity(0.35))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.background.secondary)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(.separator.opacity(0.5), lineWidth: 1)
+        )
     }
 }

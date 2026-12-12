@@ -2,9 +2,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_DIR="$ROOT_DIR/build/SolarMon.app"
-STAGING_DIR="$ROOT_DIR/build/dmg_staging"
-DMG_PATH="$ROOT_DIR/build/SolarMon.dmg"
+APP_DIR="$ROOT_DIR/dist/SolarMon.app"
+STAGING_DIR="$ROOT_DIR/dist/dmg_staging"
+DMG_PATH="$ROOT_DIR/dist/SolarMon.dmg"
 
 if [ ! -d "$APP_DIR" ]; then
     "$ROOT_DIR/scripts/bundle_app.sh"

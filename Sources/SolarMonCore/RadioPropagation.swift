@@ -2,6 +2,7 @@ import Foundation
 
 public enum DashboardTab: String, CaseIterable, Identifiable, Sendable, Codable {
     case solarActivity = "Solar Activity"
+    case imageryAurora = "Solar & Aurora"
     case radioPropagation = "Radio Propagation"
 
     public var id: String { rawValue }
@@ -37,6 +38,21 @@ public struct HFBandCondition: Sendable, Identifiable, Equatable {
     }
 }
 
+public struct VLFTransmitter: Sendable, Identifiable, Equatable {
+    public var id: String { callsign }
+    public let callsign: String
+    public let frequencyKHz: String
+    public let location: String
+    public let sidStatus: String
+
+    public init(callsign: String, frequencyKHz: String, location: String, sidStatus: String) {
+        self.callsign = callsign
+        self.frequencyKHz = frequencyKHz
+        self.location = location
+        self.sidStatus = sidStatus
+    }
+}
+
 public struct RadioPropagationReport: Sendable, Equatable {
     public static let drapGlobalURL = URL(string: "https://services.swpc.noaa.gov/images/d-rap/global.png")!
 
@@ -48,6 +64,7 @@ public struct RadioPropagationReport: Sendable, Equatable {
     public let geomagneticNoise: String
     public let mufSummary: String
     public let bands: [HFBandCondition]
+    public let vlfTransmitters: [VLFTransmitter]
 
     public static func evaluate(from snapshot: SolarDashboardSnapshot?) -> RadioPropagationReport {
         let f107 = snapshot?.f107Flux?.flux
@@ -156,6 +173,22 @@ public struct RadioPropagationReport: Sendable, Equatable {
             )
         ]
 
+        let flareLetter = snapshot?.currentFlareClass?.letter
+        let sidStatus: String = switch flareLetter {
+        case .X, .M: "Strong SID Surge"
+        case .C: "Minor SID Spike"
+        default: "Baseline"
+        }
+
+        let vlfTransmitters = [
+            VLFTransmitter(callsign: "NAA", frequencyKHz: "24.0 kHz", location: "Cutler, ME", sidStatus: sidStatus),
+            VLFTransmitter(callsign: "NLK", frequencyKHz: "24.8 kHz", location: "Jim Creek, WA", sidStatus: sidStatus),
+            VLFTransmitter(callsign: "NML", frequencyKHz: "25.2 kHz", location: "LaMoure, ND", sidStatus: sidStatus),
+            VLFTransmitter(callsign: "NPM", frequencyKHz: "21.4 kHz", location: "Lualualei, HI", sidStatus: sidStatus),
+            VLFTransmitter(callsign: "GQD", frequencyKHz: "22.1 kHz", location: "Anthorn, UK", sidStatus: sidStatus),
+            VLFTransmitter(callsign: "DHO38", frequencyKHz: "23.4 kHz", location: "Rhauderfehn, DE", sidStatus: sidStatus)
+        ]
+
         return RadioPropagationReport(
             f107: f107,
             kp: kp,
@@ -164,7 +197,8 @@ public struct RadioPropagationReport: Sendable, Equatable {
             dRegionAbsorption: dRegion,
             geomagneticNoise: geoNoise,
             mufSummary: mufSummary,
-            bands: bands
+            bands: bands,
+            vlfTransmitters: vlfTransmitters
         )
     }
 }
